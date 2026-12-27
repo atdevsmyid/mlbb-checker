@@ -1,6 +1,8 @@
 package com.example.mlbbchecker
 
 import android.content.Intent
+import android.net.ProxyConfig
+import android.net.ProxyController
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -242,7 +244,6 @@ class MainActivity : ComponentActivity() {
         webView.evaluateJavascript("doLogin('${esc(item.first)}','${esc(item.second)}')", null)
     }
 
-    // ===== FIX: requeue dengan ganti IP (buat captcha/timeout/rate-limit) =====
     private fun requeueWithNewProxy(reason: String) {
         val parts = currentEntry.split(":", limit = 2)
         val key = parts[0]
