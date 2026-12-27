@@ -19,7 +19,6 @@ class MainActivity : Activity() {
     private val die = mutableListOf<String>()
     private var currentEntry: String = ""
 
-    // Modern launcher — nggak bikin FC
     private val filePickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -52,10 +51,8 @@ class MainActivity : Activity() {
         webView.loadUrl("https://mtacc.mobilelegends.com/v3.0/inapp/login-new")
     }
 
-    // Dipanggil dari JS via Bridge
     fun doPickFile() {
         try {
-            // "text/plain" — biar cuma file .txt yang muncul
             filePickerLauncher.launch("text/plain")
         } catch (e: Exception) {
             Toast.makeText(this, "Gagal buka file picker: ${e.message}", Toast.LENGTH_LONG).show()
@@ -78,7 +75,7 @@ class MainActivity : Activity() {
             }
 
             if (queue.isEmpty()) {
-                Toast.makeText(this, "File kosong atau format salah! (harus username:password)", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "File kosong atau format salah!", Toast.LENGTH_LONG).show()
                 return
             }
 
