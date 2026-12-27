@@ -1,0 +1,59 @@
+#Calculation import random
+import string
+
+# Generate 10000 accounts
+accounts = []
+for i in range(10000):
+    length = random.randint(6, 10)
+    first = random.choice(string.ascii_uppercase)
+    middle_count = random.randint(2, length - 3)
+    middle = ''.join(random.choices(string.ascii_lowercase, k=middle_count))
+    num_count = length - 1 - middle_count
+    nums = ''.join(random.choices(string.digits, k=num_count))
+    username = first + middle + nums
+    accounts.append(f"{username}:{username}")
+
+# Write to file with explicit encoding
+with open('list.txt', 'w', encoding='utf-8') as f:
+    for acc in accounts:
+        f.write(acc + '\n')
+
+# Verify
+with open('list.txt', 'r', encoding='utf-8') as f:
+    lines = f.readlines()
+    print(f"Total lines: {len(lines)}")
+    print(f"First 5: {lines[:5]}")
+    print(f"Last 5: {lines[-5:]}")
+
+result = import random
+import string
+
+# Generate 10000 accounts
+accounts = []
+for i in range(10000):
+    length = random.randint(6, 10)
+    first = random.choice(string.ascii_uppercase)
+    middle_count = random.randint(2, length - 3)
+    middle = ''.join(random.choices(string.ascii_lowercase, k=middle_count))
+    num_count = length - 1 - middle_count
+    nums = ''.join(random.choices(string.digits, k=num_count))
+    username = first + middle + nums
+    accounts.append(f"{username}:{username}")
+
+# Write to file with explicit encoding
+with open('list.txt', 'w', encoding='utf-8') as f:
+    for acc in accounts:
+        f.write(acc + '\n')
+
+# Verify
+with open('list.txt', 'r', encoding='utf-8') as f:
+    lines = f.readlines()
+    print(f"Total lines: {len(lines)}")
+    print(f"First 5: {lines[:5]}")
+    print(f"Last 5: {lines[-5:]}")
+
+
+#Return
+Total lines: 10000
+First 5: ['Mgwtlt72:Mgwtlt72\n', 'Vsaeoggo79:Vsaeoggo79\n', 'Gzq8961006:Gzq8961006\n', 'Cyls980561:Cyls980561\n', 'Jgu260:Jgu260\n']
+Last 5: ['Yoke438:Yoke438\n', 'Zupy77:Zupy77\n', 'Sklw190591:Sklw190591\n', 'Uufb976:Uufb976\n', 'Kugv80:Kugv80\n']
