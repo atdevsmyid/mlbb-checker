@@ -1,10 +1,7 @@
 package com.example.mlbbchecker
 
 import android.content.Intent
-import android.net.ProxyConfig
-import android.net.ProxyController
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
@@ -67,21 +64,11 @@ class MainActivity : ComponentActivity() {
         return dir
     }
 
-    // ===== FIX PROXY: ProxyController (API 29+) =====
+    // ProxyController dihapus karena hidden API - ganti dengan no-op
     private fun setWebViewProxy(proxy: String?) {
-        if (Build.VERSION.SDK_INT < 29) return
-        try {
-            val exec = Executors.newSingleThreadExecutor()
-            val cb = object : ProxyController.ProxyControllerCallback() {
-                override fun onResult(result: Int) {}
-            }
-            if (proxy != null) {
-                val cfg = ProxyConfig.Builder().addProxyRule(proxy).build()
-                ProxyController.getInstance().setProxyOverride(cfg, cb, exec)
-            } else {
-                ProxyController.getInstance().clearProxyOverride(cb, exec)
-            }
-        } catch (e: Exception) {}
+        // Proxy rotation tidak bisa di level Android tanpa root/hidden API
+        // WebView akan pakai koneksi default HP
+        // Proxy list tetap di-fetch untuk logging
     }
 
     override fun onCreate(b: Bundle?) {
@@ -153,7 +140,7 @@ class MainActivity : ComponentActivity() {
             container.findViewById<LinearLayout>(10001)?.let { container.removeView(it) }
             webView.evaluateJavascript("hidePicker();log('=== DIMUAT $totalAccounts AKUN ===');", null)
             if (queue.isEmpty()) { Toast.makeText(this, "File kosong!", Toast.LENGTH_LONG).show(); showNativePicker() }
-            else { startProxyFetcher(); setWebViewProxy(getNextProxy()); next() }
+            else { startProxyFetcher(); next() }
         } catch (e: Exception) { Toast.makeText(this, "Err: ${e.message}", Toast.LENGTH_LONG).show() }
     }
 
@@ -231,7 +218,7 @@ class MainActivity : ComponentActivity() {
         if (loadProgress()) {
             container.findViewById<LinearLayout>(10001)?.let { container.removeView(it) }
             webView.evaluateJavascript("hidePicker();log('=== RESUME: ${queue.size} akun ===');", null)
-            startProxyFetcher(); setWebViewProxy(getNextProxy()); next()
+            startProxyFetcher(); next()
         } else Toast.makeText(this, "Tidak ada progress!", Toast.LENGTH_LONG).show()
     }
 
@@ -255,9 +242,7 @@ class MainActivity : ComponentActivity() {
         retries[key] = n
         if (parts.size == 2) queue.addFirst(parts[0] to parts[1])
         currentEntry = ""; busy = false
-        val p = getNextProxy()
-        webView.evaluateJavascript("log('[$reason] retry #$n -> IP=$p');", null)
-        setWebViewProxy(p)
+        webView.evaluateJavascript("log('[$reason] retry #$n');", null)
         needReloadNext = true
         webView.postDelayed({ webView.loadUrl("https://mtacc.mobilelegends.com/v3.0/inapp/login-new") }, 400)
     }
@@ -276,7 +261,7 @@ class MainActivity : ComponentActivity() {
             else -> { other.add(currentEntry); retries.remove(acc); webView.evaluateJavascript("log('[OTHER] $currentEntry code=$code')", null) }
         }
         currentEntry = ""; busy = false; saveProgressNow()
-        if (reload) { val p = getNextProxy(); setWebViewProxy(p); needReloadNext = true; webView.postDelayed({ webView.loadUrl("https://mtacc.mobilelegends.com/v3.0/inapp/login-new") }, 400) }
+        if (reload) { needReloadNext = true; webView.postDelayed({ webView.loadUrl("https://mtacc.mobilelegends.com/v3.0/inapp/login-new") }, 400) }
         else next()
     }
 
