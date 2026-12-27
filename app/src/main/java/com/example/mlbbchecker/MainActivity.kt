@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.webkit.*
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
 import java.io.InputStreamReader
 
@@ -17,6 +18,19 @@ class MainActivity : Activity() {
     private val wrong = mutableListOf<String>()
     private val die = mutableListOf<String>()
     private var currentEntry: String = ""
+
+    // Modern launcher — nggak bikin FC
+    private val filePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                loadFromUri(uri)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Gagal baca file: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -38,37 +52,33 @@ class MainActivity : Activity() {
         webView.loadUrl("https://mtacc.mobilelegends.com/v3.0/inapp/login-new")
     }
 
-    fun pickFile() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "text/plain"
-        }
-        startActivityForResult(intent, 1001)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1001 && resultCode == RESULT_OK && data != null) {
-            val uri: Uri? = data.data
-            if (uri != null) loadFromUri(uri)
+    // Dipanggil dari JS via Bridge
+    fun doPickFile() {
+        try {
+            // "text/plain" — biar cuma file .txt yang muncul
+            filePickerLauncher.launch("text/plain")
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal buka file picker: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
     private fun loadFromUri(uri: Uri) {
         try {
-            val inputStream = contentResolver.openInputStream(uri)
+            val inputStream = contentResolver.openInputStream(uri) ?: return
             val reader = InputStreamReader(inputStream)
             val lines = reader.readLines()
             reader.close()
-            inputStream?.close()
+            inputStream.close()
 
-            lines.filter { ":" in it }.forEach {
+            lines.filter { ":" in it && !it.startsWith("#") }.forEach {
                 val p = it.split(":", limit = 2)
-                queue.add(p[0] to p[1])
+                if (p.size == 2 && p[0].isNotBlank() && p[1].isNotBlank()) {
+                    queue.add(p[0] to p[1])
+                }
             }
 
             if (queue.isEmpty()) {
-                Toast.makeText(this, "File kosong atau format salah!", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "File kosong atau format salah! (harus username:password)", Toast.LENGTH_LONG).show()
                 return
             }
 
@@ -93,7 +103,7 @@ class MainActivity : Activity() {
             if (l.isNotEmpty()) File(dir, n).writeText(l.joinToString("\n"))
         }
         runOnUiThread {
-            webView.loadUrl("""javascript:document.body.innerHTML='<div style="padding:20px;background:#1a1a1a;color:#fff;font-family:monospace;"><h2 style="color:#0f0">SELESAI!</h2><p>LIVE: ${live.size}</p><p>WRONG: ${wrong.size}</p><p>DIE: ${die.size}</p><p style="color:#aaa;margin-top:20px;">File hasil disimpan di folder Download/Android/data/com.example.mlbbchecker/files/</p></div>'""")
+            webView.loadUrl("""javascript:document.body.innerHTML='<div style="padding:20px;background:#1a1a1a;color:#fff;font-family:monospace;"><h2 style="color:#0f0">SELESAI!</h2><p>LIVE: ${live.size}</p><p>WRONG: ${wrong.size}</p><p>DIE: ${die.size}</p><p style="color:#aaa;margin-top:20px;">File hasil disimpan di folder Android/data/com.example.mlbbchecker/files/</p></div>'""")
         }
     }
 
@@ -114,7 +124,7 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun pickFile() {
-            runOnUiThread { pickFile() }
+            runOnUiThread { doPickFile() }
         }
     }
 
